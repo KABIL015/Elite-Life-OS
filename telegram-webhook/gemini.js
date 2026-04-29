@@ -8,8 +8,9 @@ async function handleRequest(request) {
   }
 
   try {
-    const BOT_TOKEN = '8629588064:AAHlhu7yJl6iLq5PxHJLJ_T9jC3GOS-JTCc';
-    const GEMINI_KEY = 'AIzaSyD-placeholder-insert-your-key-here';
+    // Environment variables provided by Cloudflare Workers
+    const BOT_TOKEN = typeof globalThis.BOT_TOKEN !== 'undefined' ? globalThis.BOT_TOKEN : '';
+    const GEMINI_KEY = typeof globalThis.GEMINI_KEY !== 'undefined' ? globalThis.GEMINI_KEY : '';
     
     const body = await request.text();
     if (!body || body.trim() === '') {
