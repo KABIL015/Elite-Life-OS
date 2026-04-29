@@ -1,0 +1,7 @@
+name = "elite-life-os-bot"
+main = "worker-code.js"
+compatibility_date = "2024-04-23"
+
+[vars]
+# Add non-sensitive vars here
+GEMINI_MODEL = "gemini-1.5-flash"

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="ar">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Elite Life OS - نظام تنظيم حياتي متكامل">
+  <meta name="theme-color" content="#f59e0b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LifeOS">
+  <title>Elite Life OS</title>
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Syne:wght@700;800&family=Tajawal:wght@400;500;700;800&display=swap"
+    rel="stylesheet">
+
+  <link href="styles.css" rel="stylesheet">
+</head>
+
+<body>
+  <div id="loginOverlay" class="login-overlay">
+    <div class="card glass-card" style="max-width: 400px; width: 90%; text-align: center;">
+      <h2 class="brand-text">ELITE LIFE OS</h2>
+      <p class="text-muted">سجل دخولك لحفظ بياناتك ومزامنتها مجاناً في السحابة</p>
+
+      <button id="googleLoginBtn" class="btn btn-primary" style="margin-top: 20px;">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="G"
+          style="width: 20px; margin-right: 12px;">
+        دخول بواسطة Google
+      </button>
+
+      <div class="divider"><span>أو</span></div>
+
+      <div class="form-group">
+        <input type="email" id="emailInput" placeholder="example@gmail.com" dir="ltr">
+      </div>
+
+      <button id="emailLoginBtn" class="btn btn-secondary">
+        ✉️ إرسال رابط الدخول
+      </button>
+
+      <p id="loginMessage" class="text-success" style="margin-top: 15px; display: none;"></p>
+
+      <button id="guestModeBtn" class="btn btn-ghost" style="margin-top: 20px;">
+        👤 متابعة بدون حساب
+      </button>
+    </div>
+  </div>
+
+  <!-- CRITICAL: Hide login overlay immediately -->
+  <script>
+    (function () {
+      try { localStorage.setItem('elite_logged_in', 'true'); } catch (e) { }
+      function hide() {
+        var overlay = document.getElementById('loginOverlay');
+        if (overlay) {
+          overlay.style.display = 'none';
+          overlay.classList.add('hidden');
+        }
+      }
+      hide();
+      // Also try periodically in case it was re-added or scripts are slow
+      var itv = setInterval(hide, 100);
+      setTimeout(function () { clearInterval(itv); }, 3000);
+      document.addEventListener('DOMContentLoaded', hide);
+    })();
+  </script>
+
+  <div class="app-shell">
+    <button class="icon-btn sidebar-floating-toggle" id="sidebarToggle" title="Toggle Sidebar">☰</button>
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar glass-effect">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-icon">⚡</span>
+          <span class="logo-text">LIFE OS</span>
+        </div>
+      </div>
+
+      <div class="sidebar-content">
+        <button class="nav-item active" data-tab="overview">
+          <span class="nav-icon">📊</span>
+          <span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-item" data-tab="plans">
+          <span class="nav-icon">🧩</span>
+          <span class="nav-label">My Plans</span>
+        </button>
+
+        <div class="sidebar-focus-timer">
+          <div class="focus-timer-card mini" id="focusWidget">
+            <div class="timer-header">
+              <span class="timer-label" id="timerLabel">Focus Session</span>
+              <span class="timer-state-chip" id="timerStateChip">Focus</span>
+            </div>
+
+            <div class="timer-display-box">
+              <svg class="timer-progress-svg" viewBox="0 0 100 100">
+                <circle class="timer-bg-circle" cx="50" cy="50" r="44" stroke="rgba(255,255,255,0.1)" stroke-width="8" fill="none"></circle>
+                <circle class="timer-progress-circle" id="timerRing" cx="50" cy="50" r="44" stroke="#fbbf24" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="0"></circle>
+              </svg>
+              <div class="timer-display" id="timerDisplay">25:00</div>
+              <button class="alarm-dismiss-btn" onclick="stopAlarm()">DONE</button>
+            </div>
+
+            <div class="focus-mode-row">
+              <button class="focus-mode-btn active" type="button" data-timer-mode="focus">Focus</button>
+              <button class="focus-mode-btn" type="button" data-timer-mode="break">Break</button>
+              <button class="focus-mode-btn" type="button" data-timer-mode="stopwatch">Stopwatch</button>
+            </div>
+
+            <!-- Removed old focus-custom-row -->
+
+            <div class="timer-controls">
+              <button class="icon-btn mini" id="startTimer">▶</button>
+              <button class="icon-btn mini" id="resetTimer">↺</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <img src="assets/avatar-real.jpg"
+            onerror="this.src='https://api.dicebear.com/7.x/avataaars/svg?seed=AbdAlrahman'" id="userAvatar"
+            alt="Avatar" class="avatar" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover;">
+          <div class="user-info">
+            <span class="user-name">Abdalrahman</span>
+            <span class="user-status">Elite Member</span>
+          </div>
+          <div class="nav-spacer"></div>
+          <span class="settings-gear" id="settingsTrigger" style="cursor: pointer; font-size: 20px;">⚙️</span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <header class="top-bar">
+        <div style="display: flex; align-items: center;">
+          <div class="welcome-text">
+            <h1 id="userGreeting">Welcome back, Abdalrahman! </h1>
+            <p class="sub-date" id="currentDate">Wednesday, October 25</p>
+          </div>
+        </div>
+        <div class="top-bar-actions">
+          <button class="icon-btn top-action-btn" id="notificationsTrigger" onclick="showNotificationsCenter()"
+            title="Alerts" type="button">
+            <span class="icon">🔔</span>
+            <span class="notification-dot"></span>
+          </button>
+          <button class="icon-btn top-action-btn streak-action" id="streakTrigger" onclick="showStreakCenter()"
+            title="Daily streak" type="button">
+            <span class="icon">🔥</span>
+            <span class="notification-dot streak-dot"></span>
+            <span class="streak-mini-count" id="streakMiniCount">0</span>
+          </button>
+        </div>
+
+      </header>
+
+      <div class="content-viewport">
+        <!-- Dashboard Overview Panel -->
+        <section class="panel active" id="overview">
+          <!-- Populated by JS -->
+        </section>
+
+        <!-- Plans Panel -->
+        <section class="panel" id="plans">
+          <!-- Populated by JS -->
+        </section>
+
+        <!-- AI Assistant Panel -->
+        <section class="panel" id="ai">
+          <div class="ai-container glass-card">
+            <div class="ai-header">
+              <h3>AI Companion</h3>
+              <span class="status-pill online">Gemini Flash 1.5</span>
+            </div>
+            <div id="chatHistory" class="chat-history"></div>
+            <div class="chat-input-area">
+              <input type="text" id="aiInput" placeholder="Ask anything about your goals...">
+              <button id="sendAiBtn" class="btn btn-primary">Send</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="modal-container"></div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/planManager.js"></script>
+  <script src="js/plans.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/settings.js"></script>
+  <!-- Edit Timer Modal (Windows Style) -->
+  <div id="editTimerModal" class="modal-overlay">
+    <div class="edit-timer-card glass-effect">
+      <h3>Edit Timer</h3>
+      <div class="edit-inputs-row">
+        <div class="edit-group">
+          <input type="number" id="editHH" min="0" max="99" value="00">
+          <label>hr</label>
+        </div>
+        <span class="sep">:</span>
+        <div class="edit-group">
+          <input type="number" id="editMM" min="0" max="59" value="25">
+          <label>min</label>
+        </div>
+        <span class="sep">:</span>
+        <div class="edit-group">
+          <input type="number" id="editSS" min="0" max="59" value="00">
+          <label>sec</label>
+        </div>
+      </div>
+      <div class="edit-actions">
+        <button class="btn primary" onclick="saveTimerEdit()">Save</button>
+        <button class="btn secondary" onclick="closeTimerEdit()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="app2.js"></script>
+  <script src="js/accounts.js"></script>
+  <script src="js/sync.js"></script>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        if (typeof renderHeader === 'function') renderHeader();
+        if (typeof renderOverview === 'function') renderOverview();
+        else console.error('renderOverview not found!');
+
+        const settingsTrigger = document.getElementById('settingsTrigger');
+        if (settingsTrigger && typeof openSettingsModal === 'function') {
+          settingsTrigger.addEventListener('click', openSettingsModal);
+        }
+      }, 150);
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').then(reg => {
+          console.log('Service Worker registered', reg);
+        }).catch(err => {
+          console.warn('Service Worker not registered', err);
+        });
+      }
+    });
+  </script>
+</body>
+
+</html>
